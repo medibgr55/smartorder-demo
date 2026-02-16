@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title or "Something went wrong" }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #020617, #0f172a);
+            color: #e5e7eb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-card {
+            max-width: 420px;
+            width: 90%;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 18px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,.5);
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        p {
+            margin: 0 0 20px;
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: #22c55e;
+            color: #000;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+        }
+
+        .footer {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="error-card">
+        <div class="icon">⚠️</div>
+
+        <h2>{{ title or "Something went wrong" }}</h2>
+
+        <p>
+            {{ message or "An unexpected error occurred. Please try again shortly." }}
+        </p>
+
+        <a href="javascript:history.back()" class="btn">
+            ⬅️ Back
+        </a>
+
+        <div class="footer">
+            SmartOrder • PT. Medinta Ara Mandiri
+        </div>
+    </div>
+
+</body>
+</html>

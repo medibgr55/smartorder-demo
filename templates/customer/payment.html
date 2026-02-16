@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Payment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark payment-page">
+
+<div class="app payment-page">
+
+    <div class="detail-body">
+
+        <h2 style="text-align:center; margin-bottom:16px;">Payment</h2>
+
+        <!-- ORDER INFO -->
+        <div class="payment-info">
+             <p>
+                <strong>Order No:</strong> {{ order_number }}
+            </p>
+
+            {% if unique_id %}
+            <p>
+                <strong>Unique Code:</strong> {{ unique_id }}
+            </p>
+            {% endif %}
+
+            <p class="harga" style="margin-top:12px;">
+                Total Payment<br>
+                <strong>
+                   Rp {{ "{:,}".format((total + unique_id)|int).replace(",", ".") }}
+                </strong>
+            </p>
+
+            <p class="payment-note">
+                Total already includes the unique code for payment verification.
+            </p>
+        </div>
+
+        <!-- QRIS -->
+        <div class="qris-box">
+
+            <!-- LOGO QRIS -->
+            <img
+                src="{{ url_for('static', filename='img/qris.png') }}"
+                alt="QRIS Logo"
+                class="qris-logo"
+            >
+
+            {% if qris_url %}
+                <img src="{{ qris_url }}" alt="QRIS">
+            {% else %}
+                <p>QRIS not available yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- EXPIRED -->
+        {% if expired_at %}
+        <p class="expired-text">
+            Valid until:<br>
+            {{ expired_at.strftime("%d %b %Y %H:%M") }}
+        </p>
+        {% endif %}
+
+        <p class="payment-hint">
+            Please scan the QRIS above using your payment app (GoPay, OVO, Dana, ShopeePay, etc.).
+        </p>
+
+    </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="order-bar">
+    <div style="width:100%; max-width:480px;">
+        <a href="/order/status/{{ order_number }}" class="btn-view-order">
+            Check Payment Status
+        </a>
+
+        <a href="/order/menu" class="btn-secondary">
+            Order Again
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

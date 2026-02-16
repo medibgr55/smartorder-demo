@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ product.nama_barang }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark">
+
+<form method="POST" action="/order/add-to-cart">
+
+<div class="app">
+
+    <!-- FOTO -->
+    <!-- <div class="detail-img">
+        {% if product.foto %}
+            <img src="{{ product.foto }}">
+        {% else %}
+            <img src="{{ url_for('static', filename='img/no-image.png') }}">
+        {% endif %}
+    </div> -->
+
+    <!-- FOTO / PLACEHOLDER -->
+    <div class="detail-img">
+    {% if product.foto %}
+        <img src="{{ product.foto }}" alt="{{ product.nama_barang }}">
+    {% else %}
+        <div class="produk-placeholder">
+            <div class="placeholder-name">
+                {{ product.nama_barang }}
+            </div>
+            <div class="placeholder-kategori">
+                {{ product.nama_kategori }}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+    <!-- INFO -->
+    <div class="detail-body">
+        <h2>{{ product.nama_barang }}</h2>
+        <p class="kategori-text">{{ product.nama_kategori }}</p>
+        <p class="harga">
+            Rp {{ "{:,}".format(product.ppn|int + product.harga|int).replace(",", ".") }}
+        </p>
+
+        <!-- QTY -->
+        <div class="qty-box">
+            <button type="button" id="minus">−</button>
+            <span id="qty">1</span>
+            <button type="button" id="plus">+</button>
+        </div>
+
+        <!-- TOTAL -->
+        <p class="total">
+            Total: <strong id="totalHarga"></strong>
+        </p>
+
+        <!-- CATATAN (SATU-SATUNYA) -->
+        <textarea
+            name="catatan"
+            placeholder="Notes (optional)"
+            rows="2"
+        ></textarea>
+    </div>
+
+</div>
+
+<!-- HIDDEN INPUT -->
+<input type="hidden" name="id_barang" value="{{ product.id_barang }}">
+<input type="hidden" name="nama_barang" value="{{ product.nama_barang }}">
+<input type="hidden" name="harga" value="{{ product.harga }}">
+<input type="hidden" id="qtyInput" name="qty" value="1">
+
+<!-- BOTTOM BUTTON -->
+<div class="order-bar">
+    <button class="btn-view-order" type="submit">
+        Add to Order
+    </button>
+</div>
+
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const harga = {{ product.harga }};
+    const ppn = {{ product.ppn }};
+    let qty = 1;
+
+    const qtyEl = document.getElementById("qty");
+    const totalEl = document.getElementById("totalHarga");
+    const qtyInput = document.getElementById("qtyInput");
+
+    function updateTotal() {
+        totalEl.innerText = "Rp " + ((harga + ppn) * qty).toLocaleString("id-ID");
+        qtyEl.innerText = qty;
+        qtyInput.value = qty; // 🔥 sinkron ke form
+    }
+
+    document.getElementById("plus").onclick = () => {
+        qty++;
+        updateTotal();
+    };
+
+    document.getElementById("minus").onclick = () => {
+        if (qty > 1) {
+            qty--;
+            updateTotal();
+        }
+    };
+
+    updateTotal();
+});
+</script>
+
+</body>
+</html>

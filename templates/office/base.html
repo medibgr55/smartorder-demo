@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}Office{% endblock %} • SmartOrder</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f172a;
+      --panel2:#0b1326;
+      --border:#1f2a44;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#22c55e;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit;text-decoration:none;}
+    .layout{
+      display:flex;
+      min-height:100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      width:260px;
+      background:linear-gradient(180deg, var(--panel), var(--panel2));
+      border-right:1px solid var(--border);
+      padding:18px 14px;
+      position:sticky;
+      top:0;
+      height:100vh;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px 16px;
+      border-bottom:1px solid var(--border);
+      margin-bottom:14px;
+    }
+    .brand .logo{
+      width:36px;height:36px;border-radius:10px;
+      background:rgba(34,197,94,.12);
+      display:flex;align-items:center;justify-content:center;
+      color:var(--accent);font-weight:900;
+    }
+    .brand .name{
+      line-height:1.1;
+    }
+    .brand .name strong{
+      display:block;font-size:14px;
+    }
+    .brand .name small{
+      color:var(--muted);font-size:12px;
+    }
+
+    .nav{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:8px 6px;
+    }
+    .nav a{
+      padding:10px 12px;
+      border-radius:12px;
+      color:var(--text);
+      border:1px solid transparent;
+      background:transparent;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:14px;
+    }
+    .nav a:hover{
+      background:#0b1a32;
+      border-color:var(--border);
+    }
+    .nav a.active{
+      background:rgba(34,197,94,.12);
+      border-color:rgba(34,197,94,.25);
+    }
+    .badge{
+      font-size:12px;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#0b1a32;
+      border:1px solid var(--border);
+      color:var(--muted);
+    }
+
+    .sidebar-footer{
+      position:absolute;
+      left:14px; right:14px; bottom:14px;
+      border-top:1px solid var(--border);
+      padding-top:14px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .sidebar-footer strong{color:var(--text);}
+
+    /* MAIN */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+
+    /* TOPBAR */
+    .topbar{
+      height:58px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 18px;
+      border-bottom:1px solid var(--border);
+      background:rgba(2,6,23,.45);
+      backdrop-filter: blur(10px);
+      position:sticky;
+      top:0;
+      z-index:5;
+    }
+    .topbar .left{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .topbar .title{
+      font-weight:800;
+      font-size:15px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .topbar .subtitle{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .topbar .right{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .user-chip{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#0b1a32;
+    }
+    .avatar{
+      width:34px;height:34px;border-radius:999px;
+      background:var(--accent);
+      color:#000;
+      font-weight:900;
+      display:flex;align-items:center;justify-content:center;
+      flex:0 0 auto;
+    }
+    .user-meta{
+      line-height:1.1;
+      min-width:0;
+    }
+    .user-meta strong{
+      display:block;
+      font-size:13px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:180px;
+    }
+    .user-meta small{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:180px;
+    }
+    .btn-logout{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(239,68,68,.25);
+      background:rgba(239,68,68,.10);
+      color:#fecaca;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+    }
+    .btn-logout:hover{
+      background:rgba(239,68,68,.18);
+    }
+
+    /* CONTENT */
+    .content{
+      padding:18px;
+    }
+    .card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+    }
+
+    .brand-logo {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        border-radius: 10px;
+        background: rgba(34,197,94,.08);
+        padding: 6px;
+    }
+    /* === USER MENU === */
+    .user-menu {
+        position: relative;
+    }
+
+    .avatar-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #22c55e;
+        color: #000;
+        font-weight: 800;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .avatar-btn:hover {
+        background: #16a34a;
+    }
+
+    .user-dropdown {
+        position: absolute;
+        right: 0;
+        top: 52px;
+        background: #020617;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        min-width: 220px;
+        padding: 12px;
+        box-shadow: 0 20px 40px rgba(0,0,0,.45);
+        display: none;
+        z-index: 1000;
+    }
+
+    .user-dropdown hr {
+        border: none;
+        border-top: 1px solid #1e293b;
+        margin: 10px 0;
+    }
+
+    .user-info strong {
+        display: block;
+        font-size: 14px;
+    }
+
+    .user-info small {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .dropdown-logout {
+        display: block;
+        padding: 10px;
+        border-radius: 10px;
+        background: #7f1d1d;
+        color: #fecaca;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .dropdown-logout:hover {
+        background: #991b1b;
+    }
+
+    .sidebar {
+        width: 260px;
+        background: #020617;
+        transition: transform .3s ease;
+    }
+
+    .btn-menu {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: #e5e7eb;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .btn-hamburger {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: #e5e7eb;
+        cursor: pointer;
+        margin-right: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .btn-hamburger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        width: 260px;
+        height: 100%;
+        z-index: 1000;
+        transition: left 0.3s ease;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.45);
+        z-index: 999;
+        display: none;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img
+                src="/static/img/logo.png"
+                alt="SmartOrder Logo"
+                class="brand-logo"
+            >
+            <div class="name">
+                <strong>SmartOrder</strong>
+                <small>Office Panel</small>
+            </div>
+        </div>
+
+      <nav class="nav">
+        <!-- <a href="/office/" class="{% if active=='dashboard' %}active{% endif %}">
+          Dashboard
+        </a> -->
+
+        <a href="/office/qrcode" class="{% if active=='qrcode' %}active{% endif %}">
+          QR Code
+        </a>
+        <a href="/office/transaksi"
+          class="{% if active=='transaksi' %}active{% endif %}">
+          Transactions
+        </a>
+        <a href="/office/users" class="{% if active=='users' %}active{% endif %}">
+          Users &amp; Roles
+        </a>
+        <a href="/office/pencairan" class="{% if active=='pencairan' %}active{% endif %}">
+          Payout
+          <span class="badge">Finance</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>PT. Medinta Ara Mandiri</strong></div>
+        <div>Support system for <strong>AKANA POS</strong></div>
+      </div>
+    </aside>
+
+    <!-- OVERLAY (khusus mobile) -->
+    <div id="sidebarOverlay"
+        class="sidebar-overlay"
+        onclick="closeSidebar()">
+    </div>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="topbar">
+        <div class="left">
+            <button class="btn-hamburger" onclick="toggleSidebar()">☰</button>
+            <div>
+                <div class="title">
+                    {% block page_title %}Dashboard{% endblock %}
+                </div>
+                <div class="subtitle">
+                    Branch: <strong>{{ user.kode_cabang }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="right">
+            <!-- USER MENU -->
+            <div class="user-menu">
+
+                <!-- AVATAR BUTTON -->
+                <button class="avatar-btn" onclick="toggleUserMenu()">
+                    {{ (user.nama or "U")[0]|upper }}
+                </button>
+
+                <!-- DROPDOWN -->
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="user-info">
+                        <strong>{{ user.nama }}</strong>
+                        <small>
+                            {{ (user.roles or [])|join(", ") }}
+                        </small>
+                    </div>
+
+                    <hr>
+
+                    <a href="/office/logout" class="dropdown-logout">
+                        Logout
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+      <div class="content">
+        {% block content %}
+        {% endblock %}
+      </div>
+    </main>
+  </div>
+
+    <script>
+        function toggleUserMenu() {
+            const el = document.getElementById("userDropdown");
+            el.style.display = el.style.display === "block" ? "none" : "block";
+        }
+
+        // auto close kalau klik di luar
+        document.addEventListener("click", function (e) {
+            const menu = document.querySelector(".user-menu");
+            const dropdown = document.getElementById("userDropdown");
+            if (!menu.contains(e.target)) {
+                dropdown.style.display = "none";
+            }
+        });
+
+        function toggleSidebar() {
+            document.querySelector(".sidebar").classList.toggle("open");
+            document.getElementById("sidebarOverlay").classList.toggle("show");
+        }
+
+        function closeSidebar() {
+            document.querySelector(".sidebar").classList.remove("open");
+            document.getElementById("sidebarOverlay").classList.remove("show");
+        }
+    </script>
+
+</body>
+</html>

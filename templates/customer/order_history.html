@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Order History</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark">
+<div class="app history-page">
+    <div class="detail-body">
+
+        <h2>Order History</h2>
+
+        {% if not orders %}
+            <p>No orders yet.</p>
+        {% endif %}
+
+        {% for o in orders %}
+            <div class="history-card">
+
+                <div class="history-header">
+                    <strong>{{ o.order_number }}</strong>
+                    {% if o.status == "paid" %}
+                        <span class="badge paid">PAID</span>
+                    {% elif o.status == "pending" %}
+                        <span class="badge pending">PENDING</span>
+                    {% else %}
+                        <span class="badge expired">PAYMENT EXPIRED</span>
+                    {% endif %}
+                </div>
+
+                <p class="history-total">
+                    Total: Rp {{ "{:,}".format(o.total|int).replace(",", ".") }}
+                </p>
+
+                <a href="/order/detail/{{ o.order_number }}" class="btn-secondary">
+                    Order Details
+                </a>
+
+                {% if o.status == "pending" %}
+                    <a href="{{ o.qris_url }}" class="btn-secondary">
+                        View Payment
+                    </a>
+
+                {% elif o.status == "paid" %}
+                    {% if not o.id_penjualan_akana %}
+                        <span class="history-note">
+                            Order Received
+                        </span>
+                    {% else %}
+                        <span class="history-note">
+                            Order Processing
+                        </span>
+                    {% endif %}
+                {% else %}
+                    <a href="/order/menu" class="btn-secondary">
+                        Order Again
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<div class="order-bar">
+    <div style="width:100%; max-width:480px;">
+        <a href="/order/menu" class="btn-view-order">
+            Back to Menu
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

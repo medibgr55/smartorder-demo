@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Order Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark order-detail-page">
+
+<div class="app">
+    <div class="detail-body">
+
+        <h2 class="page-title">Order Details</h2>
+
+        <div class="order-info">
+            <p><strong>Order No:</strong> {{ order.order_number }}</p>
+            <p><strong>Status:</strong> {{ status|upper }}</p>
+            <p><strong>Location: </strong> {{ order.no_meja or "-" }}</p>
+        </div>
+
+        <hr>
+
+        <h3>Items</h3>
+
+        {% for item in items %}
+            <div class="detail-item">
+                <div>
+                    <strong>{{ item.nama_barang }}</strong>
+                    <p class="item-note">
+                        {{ item.qty }} × Rp {{ "{:,}".format(item.harga|int + item.ppn|int).replace(",", ".") }}
+                    </p>
+                    {% if item.catatan %}
+                        <p class="item-note">Note: {{ item.catatan }}</p>
+                    {% endif %}
+                </div>
+                <div class="item-price">
+                    Rp {{ "{:,}".format((item.harga|int + item.ppn|int) * item.qty|int).replace(",", ".") }}
+                </div>
+            </div>
+        {% endfor %}
+
+        <hr>
+
+        <p class="total-text">
+            Total Payment<br>
+            <strong>
+                Rp {{ "{:,}".format(order.total|int + order.qris_unique_id|int).replace(",", ".") }}
+            </strong>
+        </p>
+
+        <p class="item-note" style="text-align:center; margin-top:6px;">
+            Total already includes the unique code
+            <strong>{{ order.qris_unique_id }}</strong>
+            for payment verification.
+        </p>
+
+    </div>
+</div>
+
+<div class="order-bar">
+    <div style="width:100%; max-width:480px;">
+        <a href="/order/history" class="btn-view-order">
+            Back to History
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartOrder 1.10</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
+      rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #020617;
+            --card: #0f172a;
+            --accent: #22c55e;
+            --muted: #94a3b8;
+            --text: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 20px;
+        }
+
+        /* HERO */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 46px);
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 720px;
+            margin: 0 auto 32px;
+            font-size: 16px;
+        }
+
+        /* 📱 Mobile padding */
+        @media (max-width: 600px) {
+            .hero p {
+                padding: 0 12px;
+            }
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 15px;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+        }
+
+        /* SECTION */
+        section {
+            padding: 30px 0;
+        }
+
+        section h2 {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 28px;
+        }
+
+        section .subtitle {
+            text-align: center;
+            color: var(--muted);
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        /* CARDS */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 18px;
+            border: 1px solid #1e293b;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,.3);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* FLOW */
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .flow-step {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #1e293b;
+        }
+
+        .flow-step .num {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #000;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        /* DEMO */
+        .demo-box {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #000;
+            padding: 32px;
+            border-radius: 22px;
+            text-align: center;
+        }
+
+        .demo-box h3 {
+            margin-top: 0;
+        }
+
+        .demo-cred {
+            background: rgba(0,0,0,0.1);
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid #1e293b;
+        }
+
+        /* TIMELINE FLOW */
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: #1e293b;
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-item.left {
+            justify-content: flex-start;
+        }
+
+        .timeline-item.right {
+            justify-content: flex-end;
+        }
+
+        .timeline-card {
+            background: var(--card);
+            border: 1px solid #1e293b;
+            border-radius: 18px;
+            padding: 20px;
+            width: 45%;
+        }
+
+        .timeline-card h4 {
+            margin: 0 0 6px;
+        }
+
+        .timeline-card p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #000;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateX(-50%);
+        }
+
+        /* MOBILE FIX */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                justify-content: flex-start !important;
+                padding-left: 50px;
+            }
+
+            .timeline-card {
+                width: 100%;
+            }
+
+            .timeline-dot {
+                left: 20px;
+                transform: none;
+            }
+        }
+
+        .card-icon {
+            font-family: 'Material Symbols Rounded';
+            font-size: 36px;
+            line-height: 1;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .demo-split {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .demo-card {
+            background: rgba(0,0,0,0.12);
+            padding: 24px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .demo-card h4 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .demo-desc {
+            font-size: 14px;
+            color: rgba(0,0,0,0.7);
+            margin-bottom: 16px;
+        }
+
+        .demo-qr {
+            display: flex;
+            justify-content: center;
+            margin: 16px 0;
+        }
+
+        .demo-qr img {
+            width: 180px;
+            max-width: 100%;
+            background: #fff;
+            padding: 10px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,.25);
+        }
+
+        .demo-link {
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .demo-btn {
+            margin: 12px 0;
+            display: inline-block;
+        }
+
+        .demo-cred {
+            margin-top: 12px;
+            font-size: 13px;
+            background: rgba(0,0,0,0.15);
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .hero-logo {
+            width: 96px;
+            max-width: 30vw;
+            margin-bottom: 20px;
+        }
+
+        .hero-logo-large {
+            width: min(420px, 90%);
+            margin-bottom: 24px;
+        }
+
+        /* BENEFIT GRID */
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .benefit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .benefit-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero container">
+
+    <!-- LOGO -->
+   
+    <img src="/static/img/smart-order.png" alt="SmartOrder Logo" class="hero-logo-large">
+
+    <!-- <h1>SmartOrder Medintara</h1> -->
+
+    <p>
+        A digital restaurant ordering platform integrated with <strong>AKANA POS</strong>, accelerating service, reducing errors, and simplifying transaction management.
+    </p>
+
+    <div class="hero-actions">
+        <a href="#demo" class="btn btn-primary">Try Demo</a>
+        <a href="#flow" class="btn btn-secondary">See How It Works</a>
+    </div>
+
+</div>
+
+<!-- WHAT IS -->
+<section>
+    <div class="container">
+        <h2>What is SmartOrder?</h2>
+        <p class="subtitle">
+            SmartOrder is an <strong>AKANA POS companion plugin</strong> that enables restaurants to receive orders and QRIS payments automatically and in real time.
+        </p>
+
+        <div class="grid">
+            <div class="card">
+                <h3>AKANA POS Integrated</h3>
+                <p>
+                    Order and payment data can be synchronized directly to the AKANA POS system.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Built by Medintara</h3>
+                <p>
+                    Developed by <strong>PT Medinta Ara Mandiri</strong> as a modern restaurant operations solution.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3 SIDES -->
+<section>
+    <div class="container">
+        <h2>Three Application Sides</h2>
+        <p class="subtitle">
+            SmartOrder is designed with clear role separation.
+        </p>
+
+        <div class="grid">
+
+            <div class="card">
+                <span class="material-symbols-rounded card-icon">
+                    smartphone
+                </span>
+                <h3>Customer</h3>
+                <p>
+                    Order food directly from a smartphone after scanning the table QR code, without installing any app.
+                </p>
+            </div>
+
+            <div class="card">
+                <span class="material-symbols-rounded card-icon">
+                    restaurant
+                </span>
+                <h3>Cashier / Kitchen</h3>
+                <p>
+                    Monitor incoming orders in real time, with audio notifications and kitchen receipt printing.
+                </p>
+            </div>
+
+            <div class="card">
+                <span class="material-symbols-rounded card-icon">
+                    admin_panel_settings
+                </span>
+                <h3>Admin</h3>
+                <p>
+                    Transaction reports, fund payouts, and synchronization with AKANA POS.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- FLOW -->
+<section id="flow">
+    <div class="container">
+        <h2>Ordering Flow</h2>
+        <p class="subtitle">
+            Simple, fast, and error-minimizing process.
+        </p>
+
+        <div class="timeline">
+
+            <div class="timeline-item left">
+                <div class="timeline-dot">1</div>
+                <div class="timeline-card">
+                    <h4>Scan the Table QR</h4>
+                    <p>
+                        Customers scan the unique QR code on the table using their phone.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item right">
+                <div class="timeline-dot">2</div>
+                <div class="timeline-card">
+                    <h4>Choose Menu</h4>
+                    <p>
+                        Customers select items, quantities, and notes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item left">
+                <div class="timeline-dot">3</div>
+                <div class="timeline-card">
+                    <h4>Pay via QRIS</h4>
+                    <p>
+                        Cashless payment with no change needed.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item right">
+                <div class="timeline-dot">4</div>
+                <div class="timeline-card">
+                    <h4>Order Reaches Kitchen</h4>
+                    <p>
+                        Orders appear in the cashier/kitchen dashboard in real time.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- BENEFIT -->
+<section>
+    <div class="container">
+        <h2>Benefits for Restaurants</h2>
+
+        <div class="benefit-grid">
+
+            <div class="card">
+                <span class="card-icon">bolt</span>
+                <h3>More Efficient</h3>
+                <p>
+                    SmartOrder enables faster service and less queueing by letting customers order directly from their table, allowing staff to focus on food preparation and service quality.
+                </p>
+            </div>
+
+            <div class="card">
+                <span class="card-icon">verified</span>
+                <h3>Fewer Errors</h3>
+                <p>
+                    Orders are sent directly from customers to the system, reducing mistakes from manual entry and ensuring accurate, consistent order details for the kitchen.
+                </p>
+            </div>
+
+            <div class="card">
+                <span class="card-icon">payments</span>
+                <h3>No Change Handling</h3>
+                <p>
+                    QRIS payments make transactions practical and secure, eliminating the need for cash change and reducing cash discrepancies. All transactions are automatically recorded.
+                </p>
+            </div>
+
+            <div class="card">
+                <span class="card-icon">notifications_active</span>
+                <h3>Real-time</h3>
+                <p>
+                    Paid orders instantly appear on the cashier or kitchen dashboard with audio notifications, ensuring no orders are missed, even during busy hours.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FLOW PENCAIRAN -->
+<section id="payout">
+    <div class="container">
+        <h2>Payout Flow</h2>
+        <p class="subtitle">
+            Transparent, secure, and scheduled QRIS payout process.
+        </p>
+
+        <div class="timeline">
+
+            <div class="timeline-item left">
+                <div class="timeline-dot">1</div>
+                <div class="timeline-card">
+                    <h4>QRIS Payment</h4>
+                    <p>
+                        Customers complete QRIS payment via SmartOrder after placing an order.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item right">
+                <div class="timeline-dot">2</div>
+                <div class="timeline-card">
+                    <h4>Clearing Period</h4>
+                    <p>
+                        Funds enter clearing for approximately <strong>± 2 business days</strong> per QRIS mechanism.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item left">
+                <div class="timeline-dot">3</div>
+                <div class="timeline-card">
+                    <h4>Reconciliation & Validation</h4>
+                    <p>
+                        System reconciles transactions and validates data accuracy.
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item right">
+                <div class="timeline-dot">4</div>
+                <div class="timeline-card">
+                    <h4>Transfer to Restaurant Account</h4>
+                    <p>
+                        Funds are transferred to the restaurant account with a <strong>2% platform fee</strong> applied to the total.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+    <div class="container">
+        <div class="demo-box">
+            <h3>Try SmartOrder Demo</h3>
+            <p>
+                Explore both customer and kitchen sides of SmartOrder.
+            </p>
+
+            <div class="demo-split">
+
+                <!-- DEMO CUSTOMER -->
+                <div class="demo-card">
+                    <h4>👤 Customer Demo</h4>
+                    <p class="demo-desc">
+                        Scan the QR below with your phone to simulate a customer ordering from the table.
+                    </p>
+
+                    <div class="demo-qr">
+                        <img src="/static/img/qr-sample.png" alt="QR Demo Customer">
+                    </div>
+
+                    <!-- <p class="demo-link">
+                        URL:
+                        <code>https://so.medintara.com/order/8/1/1</code>
+                    </p> -->
+
+                    <a href="https://so.medintara.com/order/7/4/001?kode=9015"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn btn-primary demo-btn">
+                        Or open the demo
+                    </a>
+
+                </div>
+
+                <!-- DEMO KITCHEN -->
+                <div class="demo-card">
+                    <h4>🍳 Kitchen Demo</h4>
+                    <p class="demo-desc">
+                        Monitor incoming orders in real time and print kitchen receipts.
+                    </p>
+
+                    <a href="https://so.medintara.com/kitchen"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn btn-primary demo-btn">
+                        Open Kitchen Demo
+                    </a>
+
+                    <div class="demo-cred">
+                        <strong>Demo Login</strong><br>
+                        Email: yusufalhamdan26@gmail.com<br>
+                        User: demo<br>
+                        Cabang: 0004<br>
+                        Password: <code>123456</code>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section>
+    <div class="container">
+        <h2>Contact & Partnership</h2>
+        <p class="subtitle">
+            Interested in using SmartOrder for your restaurant? Contact us for demos, partnerships, or AKANA POS integration.
+        </p>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📧 Email Support</h3>
+                <p>
+                    <a href="mailto:info@medintara.com">
+                        support@medintara.com
+                    </a>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>📱 WhatsApp Support</h3>
+                <p>
+                    <a href="https://wa.me/6285175310002" target="_blank">
+                        +62 851-7531-0002
+                    </a>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🏢 Company</h3>
+                <p>
+                    PT Medinta Ara Mandiri<br>
+                    Bogor - Indonesia
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 PT Medinta Ara Mandiri<br>
+    SmartOrder – AKANA POS Companion System
+</footer>
+
+</body>
+</html>

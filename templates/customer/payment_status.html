@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Payment Status</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark">
+
+<!-- WRAPPER KHUSUS PAGE INI -->
+<div class="app" style="min-height:100vh; display:flex; flex-direction:column;">
+
+    <!-- CENTER VERTIKAL -->
+    <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+
+        <div class="detail-body" style="text-align:center;">
+
+            <h2 style="margin-bottom:20px;">Payment Status</h2>
+
+            <p class="order-number">
+                <strong>Order No:</strong> {{ order_number }}
+            </p>
+
+            {% if status == "paid" %}
+                <h3 class="status-text status-paid">
+                    Payment Successful
+                </h3>
+
+            {% elif status == "expired" %}
+                <h3 class="status-text status-expired">
+                    QRIS Expired
+                </h3>
+                <p class="status-desc">
+                    Please place a new order.
+                </p>
+
+            {% else %}
+                <h3 class="status-text status-pending">
+                    Awaiting Payment
+                </h3>
+                <p class="status-desc">
+                    Please complete your payment.
+                </p>
+            {% endif %}
+
+            {% if payment %}
+                <p class="total-text">
+                    Total Payment<br>
+                    <strong>
+                        Rp {{ "{:,}".format(payment.amount|float|int).replace(",", ".") }}
+                    </strong>
+                </p>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+<!-- BOTTOM ACTION -->
+<div class="order-bar">
+    <div style="width:100%; max-width:480px;">
+
+        {% if status == "pending" %}
+            <a href="javascript:history.back()" class="btn-view-order">
+                Back to Payment
+            </a>
+
+        {% elif status == "expired" %}
+            <a href="/order/menu" class="btn-view-order">
+                Back to Menu
+            </a>
+
+        {% elif status == "paid" %}
+            <a href="/order/menu" class="btn-view-order">
+                Back to Menu
+            </a>
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

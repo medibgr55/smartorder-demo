@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartOrder – Kitchen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/static/favicon.png" type="image/png">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #fff;
+        }
+
+        /* HEADER */
+        .header {
+            height: 56px;
+            background: #020617;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .branch-name {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 15px;
+            color: #e5e7eb;
+            white-space: nowrap;
+        }
+
+        /* USER MENU */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #22c55e;
+            color: #000;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dropdown {
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: #1e293b;
+            border-radius: 10px;
+            width: 220px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: none;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown .info {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .dropdown .info strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .dropdown .info span {
+            font-size: 12px;
+            color: #cbd5f5;
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .dropdown a:hover {
+            background: #334155;
+        }
+
+        /* CONTENT */
+        .content {
+            padding: 24px;
+        }
+
+        /* TABLE */
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .order-table th {
+            text-align: left;
+            font-size: 13px;
+            color: #cbd5f5;
+            padding: 10px 8px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .order-table td {
+            padding: 14px 8px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 14px;
+        }
+
+        .order-number {
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .btn-detail {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #334155;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn-detail:hover {
+            background: #475569;
+        }
+
+        .btn-print {
+            margin-left: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #22c55e;
+            color: #000;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-print:hover {
+            background: #16a34a;
+        }
+
+        .empty-box {
+            margin-top: 100px;
+            text-align: center;
+            opacity: 0.7;
+            display: none;
+        }
+
+        .empty-box p {
+            color: #cbd5f5;
+        }
+
+        /* FOOTER */
+        .footer {
+            position: fixed;
+            bottom: 12px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .overlay-box {
+            text-align: center;
+        }
+
+        .btn-start {
+            margin-top: 16px;
+            padding: 16px 24px;
+            font-size: 18px;
+            border-radius: 14px;
+            background: #22c55e;
+            border: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body data-user-roles='{{ user.roles | tojson }}'>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="brand">SmartOrder</div>
+
+    <div class="branch-name">
+        {{ data_cabang.nama_cabang }}
+    </div>
+
+    <div class="user-menu">
+        <div class="user-btn" id="userBtn">
+            {{ user.nama[0]|upper }}
+        </div>
+
+        <div class="dropdown" id="userDropdown">
+            <div class="info">
+                <strong>{{ user.nama }}</strong>
+                <span>Branch Code: {{ user.id_cabang }}</span>
+            </div>
+            <a href="/kitchen/logout">Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+    <div id="connWarning" style="
+        display:none;
+        margin-bottom:12px;
+        padding:12px;
+        border-radius:12px;
+        background:#7c2d12;
+        color:#ffedd5;
+        font-size:13px;
+    ">
+        ⚠️ Failed to fetch data. Please check your internet connection or refresh this page!
+    </div>
+
+    <div id="audioStatus" style="
+        display:none;
+        margin-bottom:10px;
+        padding:8px 12px;
+        border-radius:10px;
+        background:#14532d;
+        color:#bbf7d0;
+        font-size:12px;
+    ">
+        🔊 Notification audio enabled
+    </div>
+
+
+    <div id="emptyBox" class="empty-box">
+        <h3>No new orders to process yet</h3>
+        <p>New paid orders will appear here</p>
+    </div>
+
+    <div id="tableWrapper" style="display:none;">
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Location</th>
+                    <th>Total</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="orderBody">
+                <!-- DIISI VIA JS -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div id="startOverlay" class="overlay">
+    <div class="overlay-box">
+        <h2>SmartOrder Kitchen</h2>
+        <p>Tap to enable order notifications</p>
+
+        <button onclick="startMonitoring()" class="btn-start">
+            🔔 Start Monitoring
+        </button>
+    </div>
+</div>
+
+<!-- WEBSOCKET STATUS INDICATOR -->
+<div id="wsStatus" style="
+    position: fixed;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #1e293b;
+    color: #cbd5f5;
+    font-size: 11px;
+    opacity: 0.85;
+    z-index: 50;
+">
+    Mode: Polling
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    SmartOrder • PT. Medinta Ara Mandiri<br>
+    Support system for AKANA POS
+</div>
+
+<!-- USER MENU JS -->
+<script>
+    let pollingInterval = null;
+    const userBtn = document.getElementById("userBtn");
+    const dropdown = document.getElementById("userDropdown");
+
+    userBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        dropdown.classList.toggle("active");
+    });
+
+    document.addEventListener("click", function () {
+        dropdown.classList.remove("active");
+    });
+</script>
+
+<!-- POLLING ORDERS -->
+<script>
+
+const rolesAttr = document.body.dataset.userRoles;
+const USER_ROLES = rolesAttr ? JSON.parse(rolesAttr) : [];
+const CAN_PROCESS =
+    USER_ROLES.includes("kitchen") ||
+    USER_ROLES.includes("admin");
+
+const notifAudio = new Audio("/static/sound/notif.mp3");
+notifAudio.preload = "auto";
+
+const warningAudio = new Audio("/static/sound/warning.mp3");
+warningAudio.preload = "auto";
+
+let ws = null;
+let wsRetryTimer = null;
+
+const userId = "{{ user.user_id }}";   
+const idCabang = "{{ user.id_cabang }}";
+
+const wsStatusEl = document.getElementById("wsStatus");
+
+async function fetchOrders() {
+    try {
+        const res = await fetch("/kitchen/api/orders", { cache: "no-store" });
+
+        if (!res.ok) {
+            throw new Error("HTTP " + res.status);
+        }
+
+        const data = await res.json();
+
+        document.getElementById("connWarning").style.display = "none";
+
+        renderOrders(data.orders);
+
+        if (data.orders && data.orders.length > 0) {
+            playSound();
+        }
+
+    } catch (e) {
+        console.error("Fetch error", e);
+
+        document.getElementById("connWarning").style.display = "block";
+
+        // 🔊 bunyi tiap kali gagal fetch (penting untuk kitchen awareness)
+        warningAudio.currentTime = 0;
+        warningAudio.play().catch(() => {});
+    }
+}
+
+function renderOrders(orders) {
+    const tbody = document.getElementById("orderBody");
+    const emptyBox = document.getElementById("emptyBox");
+    const tableWrapper = document.getElementById("tableWrapper");
+
+    tbody.innerHTML = "";
+
+    if (!orders || orders.length === 0) {
+        emptyBox.style.display = "block";
+        tableWrapper.style.display = "none";
+        return;
+    }
+
+    emptyBox.style.display = "none";
+    tableWrapper.style.display = "block";
+
+    orders.forEach(o => {
+
+    let actionHtml = "";
+
+    if (o.id_penjualan_akana) {
+        // ✅ SUDAH MASUK AKANA
+        actionHtml = `
+            <span style="
+                font-size:12px;
+                color:#22c55e;
+                font-weight:bold;
+            ">
+                ✓ ID Transaksi:<br>
+                ${o.id_penjualan_akana}
+            </span>
+        `;
+    } else if (CAN_PROCESS) {
+        // ⏳ BELUM DIPROSES & BOLEH PROSES
+        actionHtml = `
+            <button class="btn-print"
+                    onclick="processOrder('${o.order_number}', this)">
+                ⚙️ Proses
+            </button>
+        `;
+    } else {
+        // 👀 MONITORING ONLY
+        actionHtml = `
+            <span style="font-size:12px;opacity:.4;">
+                Monitoring Only
+            </span>
+        `;
+    }
+
+        tbody.insertAdjacentHTML("beforeend", `
+            <tr>
+                <td class="order-number">${o.order_number}</td>
+                <td>${o.no_meja}</td>
+                <td>Rp ${(o.total+o.qris_unique_id).toLocaleString("id-ID")}</td>
+                <td>${o.waktu}</td>
+                <td>${actionHtml}</td>
+            </tr>
+        `);
+    });
+
+}
+
+function startMonitoring() {
+    document.getElementById("startOverlay").style.display = "none";
+
+    const audioStatus = document.getElementById("audioStatus");
+
+    Promise.all([
+        notifAudio.play().then(() => {
+            notifAudio.pause();
+            notifAudio.currentTime = 0;
+        }),
+        warningAudio.play().then(() => {
+            warningAudio.pause();
+            warningAudio.currentTime = 0;
+        })
+    ])
+    .then(() => {
+        // ✅ audio sukses di-unlock
+        audioStatus.style.display = "block";
+
+        // auto-hide setelah 2 detik
+        setTimeout(() => {
+            audioStatus.style.display = "none";
+        }, 2000);
+    })
+    .catch(() => {
+        // ❌ gagal unlock audio
+        audioStatus.style.display = "block";
+        audioStatus.style.background = "#7c2d12";
+        audioStatus.style.color = "#ffedd5";
+        audioStatus.innerText = "⚠️ Audio belum aktif, tap layar untuk mengaktifkan";
+    });
+
+    fetchOrders();
+
+    if (pollingInterval) clearInterval(pollingInterval);
+    pollingInterval = setInterval(fetchOrders, 60000);
+
+    wsStatusEl.innerText = "Mode: Polling";
+    wsStatusEl.style.background = "#1e293b";
+    wsStatusEl.style.color = "#cbd5f5";
+
+    connectWS();
+}
+
+function playSound() {
+    notifAudio.currentTime = 0;
+    notifAudio.play().catch(() => {});
+}
+
+function printOrder(orderNumber) {
+    const printWindow = window.open(
+        `/kitchen/print/${orderNumber}`,
+        "_blank",
+        "width=400,height=600"
+    );
+
+    // fallback kalau popup diblok
+    if (!printWindow) {
+        alert("Popup diblok browser");
+        return;
+    }
+
+    // cek tiap 500ms apakah tab print ditutup
+    const timer = setInterval(() => {
+        if (printWindow.closed) {
+            clearInterval(timer);
+
+            // 🔥 REFRESH LANGSUNG
+            fetchOrders();
+        }
+    }, 500);
+}
+
+async function processOrder(orderNumber, btn) {
+    if (!confirm("Process this order to AKANA?")) return;
+
+    // disable tombol
+    btn.disabled = true;
+    btn.innerText = "⏳ Proses...";
+    btn.style.opacity = 0.6;
+
+    try {
+        const res = await fetch(`/kitchen/process/${orderNumber}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+        });
+
+        const data = await res.json();
+
+        if (data.status !== "OK") {
+            throw new Error(data.message || "Failed to process order");
+        }
+
+        alert(
+            `✅ Order successfully sent to AKANA\n\nSales ID: ${data.id_penjualan}`
+        );
+
+        // refresh list → order ilang
+        fetchOrders();
+
+    } catch (e) {
+        alert("❌ " + e.message);
+        btn.disabled = false;
+        btn.innerText = "⚙️ Proses";
+        btn.style.opacity = 1;
+    }
+}
+
+function connectWS() {
+    if (ws && ws.readyState === WebSocket.OPEN) return;
+
+    const protocol = location.protocol === "https:" ? "wss" : "ws";
+
+    // 🔐 Ambil token dulu sebelum connect WS
+    fetch("/kitchen/ws/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Gagal ambil WS token");
+        }
+        return res.json();
+    })
+    .then(data => {
+
+        if (!data.token) {
+            throw new Error("Token kosong");
+        }
+
+        const wsUrl =
+            `wss://example.com/ws/kitchen` +
+            `?token=${encodeURIComponent(data.token)}`;
+
+        console.log("🔌 Connecting WS with token:", wsUrl);
+
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+            console.log("🟢 WS connected");
+            wsStatusEl.innerText = "Mode: Realtime";
+            wsStatusEl.style.background = "#14532d";
+            wsStatusEl.style.color = "#bbf7d0";
+        };
+
+        ws.onmessage = (ev) => {
+            try {
+                const msg = JSON.parse(ev.data);
+
+                if (msg.type === "NEW_ORDER") {
+                    console.log("🆕 Order baru via WS");
+                    fetchOrders();
+                    playSound();
+                }
+
+                if (msg.type === "PING") {
+                    ws.send(JSON.stringify({ type: "PONG" }));
+                }
+
+            } catch (e) {
+                console.warn("WS message invalid", ev.data);
+            }
+        };
+
+        ws.onclose = () => {
+            wsStatusEl.innerText = "Mode: Polling";
+            wsStatusEl.style.background = "#1e293b";
+            wsStatusEl.style.color = "#cbd5f5";
+
+            console.warn("🔴 WS closed, retry 5 detik");
+            wsRetryTimer = setTimeout(connectWS, 5000);
+        };
+
+        ws.onerror = () => {
+            ws.close();
+        };
+
+    })
+    .catch(err => {
+        console.error("WS token error:", err);
+        wsStatusEl.innerText = "Mode: Polling";
+        wsStatusEl.style.background = "#1e293b";
+        wsStatusEl.style.color = "#cbd5f5";
+
+        // fallback retry
+        wsRetryTimer = setTimeout(connectWS, 5000);
+    });
+}
+</script>
+
+</body>
+</html>

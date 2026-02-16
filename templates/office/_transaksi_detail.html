@@ -1,0 +1,109 @@
+<div style="display:flex;flex-direction:column;gap:14px">
+
+  <!-- INFO HEADER -->
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    font-size:13px;
+  ">
+    <div>
+      <div style="color:#94a3b8">Location</div>
+      <div style="font-weight:700">{{ order.no_meja }}</div>
+    </div>
+
+    <div>
+      <div style="color:#94a3b8">Time</div>
+      <div style="font-weight:700">
+        {{ order.created_at.strftime("%d/%m/%Y %H:%M") }}
+      </div>
+    </div>
+
+    <div>
+      <div style="color:#94a3b8">Email</div>
+      <div style="font-weight:700">{{ order.email or '-' }}</div>
+    </div>
+
+    <div>
+      <div style="color:#94a3b8">WhatsApp</div>
+      <div style="font-weight:700">{{ order.whatsapp or '-' }}</div>
+    </div>
+  </div>
+
+  <!-- ITEM LIST -->
+  <div style="
+    border:1px solid #1f2a44;
+    border-radius:14px;
+    overflow:hidden;
+  ">
+    <table style="width:100%;border-collapse:collapse">
+      <thead style="background:#020617">
+        <tr>
+          <th style="padding:10px;text-align:left">Item</th>
+          <th style="padding:10px;text-align:center">Qty</th>
+          <th style="padding:10px;text-align:right">Price</th>
+          <th style="padding:10px;text-align:right">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr style="border-top:1px solid #1f2a44">
+          <td style="padding:10px">
+            <div style="font-weight:600">{{ i.nama_barang }}</div>
+            {% if i.catatan %}
+              <div style="font-size:12px;color:#94a3b8">Note: {{ i.catatan }}</div>
+            {% endif %}
+          </td>
+          <td style="padding:10px;text-align:center">{{ i.qty }}</td>
+          <td style="padding:10px;text-align:right">
+            {{ "{:,}".format(i.harga|int + i.ppn|int)|replace(",", ".") }}
+          </td>
+          <td style="padding:10px;text-align:right;font-weight:600">
+            {{ "{:,}".format((i.harga|int + i.ppn|int) * i.qty|int)|replace(",", ".") }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SUMMARY -->
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border-radius:12px;
+    background:#0b1a32;
+    border:1px solid #1f2a44;
+  ">
+    <div>
+      {% if order.status_pembayaran == 1 %}
+        <span style="color:#22c55e;font-weight:700">Paid</span>
+      {% elif order.status_pembayaran == 2 %}
+        <span style="color:#ef4444;font-weight:700">Expired</span>
+      {% else %}
+        <span style="color:#facc15;font-weight:700">Unpaid</span>
+      {% endif %}
+
+      {% if order.id_penjualan_akana %}
+        <div style="font-size:12px;color:#94a3b8">
+          AKANA ✓ {{ order.id_penjualan_akana }}
+        </div>
+      {% else %}
+        <div style="font-size:12px;color:#94a3b8">
+          Not synced to AKANA yet
+        </div>
+      {% endif %}
+    </div>
+
+    <div style="text-align:right">
+      <div style="color:#94a3b8;font-size:12px">Total</div>
+      <div style="font-size:18px;font-weight:900;color:#22c55e">
+        Rp {{ "{:,}".format(order.total|int)|replace(",", ".") }}
+      </div>
+    </div>
+  </div>
+
+</div>

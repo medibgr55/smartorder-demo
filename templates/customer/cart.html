@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Order</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+</head>
+
+<body class="dark">
+
+<form id="checkoutForm" method="POST" action="/order/submit-customer">
+
+<div class="app">
+    <div class="detail-body">
+   
+        <!-- CUSTOMER INFO -->
+        <div class="customer-info">
+            <p class="info-text">
+                Email and WhatsApp number are required to send payment receipt and order updates if needed.
+            </p>
+
+            <input
+                type="email"
+                id="emailInput"
+                name="email"
+                placeholder="Active email"
+                value="{{ customer.email if customer }}"
+                required
+            >
+
+            <input
+                type="tel"
+                id="waInput"
+                name="whatsapp"
+                placeholder="WhatsApp number (example: 0812xxxxxx)"
+                value="{{ customer.whatsapp if customer }}"
+                required
+            >
+        </div>
+
+        <div id="formError" class="form-error" style="display:none;">
+            Please enter a valid Email and WhatsApp number
+        </div>
+
+        <h2>Your Order</h2>
+        <p>Location: {{ no_meja }}</p>
+
+        {% if cart %}
+            {% for item in cart %}
+                <div class="cart-item">
+
+                    <div class="cart-info">
+                        <strong>{{ item.nama_barang }}</strong>
+
+                        <p class="cart-note">
+                            Qty: {{ item.qty }} × Rp {{ "{:,}".format((item.harga + item.ppn|int)).replace(",", ".") }}
+                        </p>
+
+                        {% if item.catatan %}
+                            <p class="cart-note">
+                                Catatan: {{ item.catatan }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-right">
+                        <div class="cart-price">
+                            Rp {{ "{:,}".format((item.harga + item.ppn|int) * item.qty).replace(",", ".") }}
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-remove"
+                            onclick="removeItem('{{ item.id_barang }}')">
+                            ✕
+                        </button>
+                    </div>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center; margin-top:40px; opacity:.7;">
+                No items in your order yet.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- TOTAL + SUBMIT -->
+<div class="order-bar">
+    <div style="width:100%; max-width:480px;">
+
+        {% if cart %}
+            <p style="margin-bottom:8px; font-weight:bold;">
+                Total: Rp {{ "{:,}".format(total).replace(",", ".") }}
+            </p>
+
+            <button
+                class="btn-view-order"
+                type="button"
+                onclick="confirmCheckout()"
+            >
+                Proceed to Payment
+            </button>
+
+
+        {% else %}
+            <a href="/order/menu" class="btn-view-order">
+                Back to Menu
+            </a>
+        {% endif %}
+
+    </div>
+</div>
+
+</form>
+
+<form id="removeForm" method="post" action="/order/cart/remove" style="display:none;">
+    <input type="hidden" name="id_barang" id="removeItemId">
+</form>
+
+<div id="confirmModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <h3>Order Confirmation</h3>
+        <p>
+            Please ensure your Email, WhatsApp number, and order details are correct. Once you proceed to payment, the order cannot be changed.
+        </p>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeConfirm()">
+                Review
+            </button>
+
+            <button
+                id="confirmBtn"
+                class="btn-confirm"
+                type="button"
+                onclick="submitCheckout()"
+            >
+                <span class="btn-text">Yes, Proceed to Payment</span>
+                <span class="btn-spinner" style="display:none;"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let isSubmitting = false;
+
+function confirmCheckout() {
+    const email = document.getElementById("emailInput").value.trim();
+    const wa = document.getElementById("waInput").value.trim();
+    const errorBox = document.getElementById("formError");
+
+    // reset error
+    errorBox.style.display = "none";
+
+    // validasi dasar
+    if (!email || !wa) {
+        errorBox.innerText = "Email and WhatsApp are required";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    // validasi email sederhana
+    if (!email.includes("@")) {
+        errorBox.innerText = "Invalid email format";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    // validasi WA angka & minimal panjang
+    if (!/^[0-9]+$/.test(wa) || wa.length < 8) {
+        errorBox.innerText = "Invalid WhatsApp number";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    // ✅ LOLOS → TAMPILKAN MODAL
+    document.getElementById("confirmModal").style.display = "flex";
+}
+
+function closeConfirm() {
+    if (isSubmitting) return; // 🔒 ga bisa tutup saat proses
+    document.getElementById("confirmModal").style.display = "none";
+}
+
+function removeItem(idBarang) {
+    if (!confirm("Remove this item?")) return;
+
+    const input = document.getElementById("removeItemId");
+    input.value = idBarang;
+
+    document.getElementById("removeForm").submit();
+}
+
+function submitCheckout() {
+
+    // 🛑 cegah submit dobel
+    if (isSubmitting) return;
+    isSubmitting = true;
+
+    const btn = document.getElementById("confirmBtn");
+    const text = btn.querySelector(".btn-text");
+    const spinner = btn.querySelector(".btn-spinner");
+
+    // 🔒 lock UI
+    btn.disabled = true;
+    text.innerText = "Processing...";
+    spinner.style.display = "inline-block";
+
+    // 🚀 submit form (DB + QRIS + email)
+    document.getElementById("checkoutForm").submit();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+{% extends "office/base.html" %}
+{% block page_title %}Payout{% endblock %}
+
+{% block content %}
+<div class="card">
+
+  {% if error %}
+  <div class="alert-error">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <h3 style="margin-top:0;margin-bottom:5px">Payout</h3>
+  <h4 style="margin-top:0">{{ branch['nama_cabang'] }}</h4>
+
+  <div class="header-row">
+    <p class="muted" style="margin:0">
+      Payout summary (platform fee 2%). Transfer proof can be viewed per row.
+    </p>
+
+    <div class="header-actions">
+      <div class="pill">
+        Gross:
+        <span class="ok">Rp {{ "{:,}".format(summary.gross|int)|replace(",", ".") }}</span>
+      </div>
+      <div class="pill">
+        Fee Platform (2%):
+        <span class="warn">Rp {{ "{:,}".format(summary.fee|int)|replace(",", ".") }}</span>
+      </div>
+      <div class="pill">
+        Net:
+        <span class="ok">Rp {{ "{:,}".format(summary.net|int)|replace(",", ".") }}</span>
+      </div>
+
+      <a href="#"
+         class="btn-filter btn-export"
+         style="text-decoration:none"
+         onclick="return false;">
+        ⬇ Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-bar">
+    <form method="get" class="filter-form">
+
+      <div class="filter-item">
+        <label>From</label>
+        <input type="date" name="start_date" class="date-input" value="{{ filters.start_date }}">
+      </div>
+
+      <div class="filter-item">
+        <label>To</label>
+        <input type="date" name="end_date" class="date-input" value="{{ filters.end_date }}">
+      </div>
+
+      <div class="filter-item">
+        <label>Payout Status</label>
+        <select name="status">
+          <option value="all" {% if filters.status == 'all' %}selected{% endif %}>All</option>
+          <option value="clearing" {% if filters.status == 'clearing' %}selected{% endif %}>Clearing</option>
+          <option value="transferred" {% if filters.status == 'transferred' %}selected{% endif %}>Transferred</option>
+        </select>
+      </div>
+
+      <div class="filter-item" style="min-width:220px">
+        <label>Keyword</label>
+        <input type="text"
+               name="keyword"
+               placeholder="Order / Email / WhatsApp / Notes"
+               value="{{ filters.keyword if filters.keyword else '' }}">
+      </div>
+
+      <div class="filter-item">
+        <button type="submit" class="btn-filter">Apply</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- TABLE -->
+  <div style="overflow-x:auto;margin-top:14px">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr class="thead-row">
+          <th style="padding:10px">Date</th>
+          <th style="padding:10px;text-align:right">Total</th>
+          <th style="padding:10px;text-align:right">Platform Fee 2%</th>
+          <th style="padding:10px;text-align:right">Received</th>
+          <th style="padding:10px">Status</th>
+          <th style="padding:10px">Transfer Date</th>
+          <th style="padding:10px;text-align:right">Proof</th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% if rows %}
+        {% for r in rows %}
+        <tr style="border-bottom:1px solid #1e293b">
+          <td style="padding:12px;color:#e5e7eb">
+            {{ r.tanggal_transaksi.strftime("%d/%m/%Y") }}
+          </td>
+
+          <td style="padding:12px;text-align:right;font-weight:600">
+            Rp. {{ "{:,}".format(r.total_gross|int)|replace(",", ".") }}
+          </td>
+
+          <td style="padding:12px;text-align:right;color:#facc15;font-weight:600">
+            Rp. {{ "{:,}".format(r.fee_platform|int)|replace(",", ".") }}
+          </td>
+
+          <td style="padding:12px;text-align:right;font-weight:700;color:#22c55e">
+            Rp. {{ "{:,}".format(r.total_net|int)|replace(",", ".") }}
+          </td>
+
+          <td style="padding:12px">
+            {% if r.status == 'transferred' %}
+              <span class="badge-status ok">Transferred</span>
+            {% else %}
+              <span class="badge-status warn">Clearing</span>
+            {% endif %}
+          </td>
+
+          <td style="padding:12px;color:#94a3b8">
+            {% if r.transferred_at %}
+              {{ r.transferred_at.strftime("%d/%m/%Y %H:%M") }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+
+          <td style="padding:12px;text-align:right">
+            {% if r.bukti_transfer_url %}
+              <button class="btn-detail" type="button"
+                      onclick="openProof('{{ r.bukti_transfer_url }}',
+                      '{{ r.transferred_at.strftime("%d/%m/%Y %H:%M") if r.transferred_at else "-" }}'
+                      )">
+                Lihat
+              </button>
+            {% else %}
+              <span style="opacity:.5">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="7" style="padding:16px;color:#94a3b8;text-align:center">
+            No payout data
+          </td>
+        </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: BUKTI TRANSFER -->
+<div id="proofModal" class="modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Transfer Proof</div>
+        <div class="modal-sub" id="proofSub">—</div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <a id="proofOpenNew"
+           href="#"
+           target="_blank"
+           style="
+             padding:8px 12px;
+             border-radius:10px;
+             border:1px solid #1f2a44;
+             background:#0b1a32;
+             color:#e5e7eb;
+             font-weight:700;
+             font-size:13px;
+             text-decoration:none;
+           ">
+           Open
+        </a>
+        <button class="modal-close" type="button" onclick="closeProof()">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div id="proofBody" style="text-align:center">
+        <div style="color:#94a3b8;font-size:13px">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.muted{ color:#94a3b8;font-size:13px; }
+
+.header-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.pill{
+  padding:8px 14px;
+  border-radius:12px;
+  background:#0b1a32;
+  border:1px solid #1f2a44;
+  font-weight:700;
+  font-size:13px;
+  white-space:nowrap;
+}
+.ok{ color:#22c55e; }
+.warn{ color:#facc15; }
+
+.filter-bar{
+  margin-top:16px;
+  padding:14px;
+  border-radius:14px;
+  background:#0b1a32;
+  border:1px solid #1f2a44;
+}
+.filter-form{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+}
+.filter-item{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  position:relative;
+}
+.filter-item label{
+  font-size:12px;
+  color:#94a3b8;
+}
+.filter-item input,
+.filter-item select{
+  padding:8px 10px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#020617;
+  color:#e5e7eb;
+  font-size:13px;
+}
+.filter-item select{
+  appearance:none;
+  cursor:pointer;
+}
+.btn-filter{
+  padding:10px 16px;
+  border-radius:12px;
+  border:none;
+  background:#22c55e;
+  color:#000;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn-filter:hover{ background:#16a34a; }
+
+.btn-export{
+  padding:8px 14px;
+  border-radius:12px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+  color:#e5e7eb;
+  font-weight:700;
+  font-size:13px;
+  white-space:nowrap;
+}
+.btn-export:hover{ background:#0f2346; }
+
+.btn-detail{
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+  color:#e5e7eb;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+}
+.btn-detail:hover{ background:#0f2346; }
+
+.thead-row{
+  text-align:left;
+  border-bottom:1px solid #1f2a44;
+}
+.badge-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:12px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+}
+.badge-status.ok{ color:#22c55e; border-color:rgba(34,197,94,.25); background:rgba(34,197,94,.10); }
+.badge-status.warn{ color:#facc15; border-color:rgba(250,204,21,.25); background:rgba(250,204,21,.08); }
+
+.alert-error{
+  margin-bottom:12px;
+  padding:12px;
+  border-radius:12px;
+  background:#7f1d1d;
+  color:#fecaca;
+  font-size:13px;
+}
+
+/* modal reuse style */
+.modal{
+  position:fixed; inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.55);
+  z-index:9999;
+  padding:16px;
+}
+.modal.show{ display:flex; }
+
+.modal-box{
+  width:100%;
+  max-width:720px;
+  background:#020617;
+  border:1px solid #1f2a44;
+  border-radius:18px;
+  box-shadow:0 25px 60px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+.modal-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid #1f2a44;
+  background:rgba(15,23,42,.6);
+  backdrop-filter: blur(10px);
+}
+.modal-title{ font-weight:900; font-size:15px; }
+.modal-sub{ margin-top:2px; color:#94a3b8; font-size:12px; }
+.modal-close{
+  width:36px; height:36px;
+  border-radius:12px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+  color:#e5e7eb;
+  cursor:pointer;
+  font-weight:900;
+}
+.modal-close:hover{ background:#0f2346; }
+.modal-body{
+  padding:16px;
+  max-height:75vh;
+  overflow:auto;
+}
+</style>
+
+<script>
+function openProof(url, tanggal){
+  const modal = document.getElementById("proofModal");
+  const sub = document.getElementById("proofSub");
+  const body = document.getElementById("proofBody");
+  const openNew = document.getElementById("proofOpenNew");
+
+  sub.textContent = "Date: " + tanggal;
+  openNew.href = url;
+
+  body.innerHTML = `
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:10px">Preview</div>
+    <img src="${url}" alt="Bukti Transfer"
+         style="max-width:100%;border-radius:12px;border:1px solid #1f2a44" />
+  `;
+
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden","false");
+}
+
+function closeProof(){
+  const modal = document.getElementById("proofModal");
+  modal.classList.remove("show");
+  modal.setAttribute("aria-hidden","true");
+}
+
+document.addEventListener("click", function(e){
+  const modal = document.getElementById("proofModal");
+  if(!modal.classList.contains("show")) return;
+  if(e.target === modal) closeProof();
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") closeProof();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".date-input").forEach(input => {
+    input.addEventListener("focus", () => input.showPicker && input.showPicker());
+    input.addEventListener("click",  () => input.showPicker && input.showPicker());
+  });
+});
+</script>
+
+{% endblock %}

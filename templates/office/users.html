@@ -1,0 +1,475 @@
+{% extends "office/base.html" %}
+{% block page_title %}Users & Roles{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div>
+      <h3 style="margin:0">Users & Roles</h3>
+      <p style="margin:6px 0 0;color:#94a3b8;font-size:13px">
+        User data is fetched from AKANA, roles are managed by SmartOrder (read-only).
+      </p>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto;margin-top:14px">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>ID User</th>
+          <th>Branch</th>
+          <th>Status</th>
+          <th>Roles</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if not users %}
+          <tr>
+            <td colspan="6" class="muted">No user data</td>
+          </tr>
+        {% endif %}
+
+        {% for u in users %}
+          <tr>
+            <td><strong>{{ u.nama }}</strong></td>
+            <td class="mono">{{ u.tenant_user_id }}</td>
+
+            <td>
+              {% if u.semua_cabang %}
+                <span class="chip chip-ok">All Branches</span>
+              {% else %}
+                <span class="chip chip-muted">Branch {{ u.nama_cabang }}</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if (u.keterangan or '')|lower == 'aktif' %}
+                <span class="chip chip-ok">Active</span>
+              {% else %}
+                <span class="chip chip-warn">{{ u.keterangan or 'Unknown' }}</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <div class="roles-wrap" data-tenant-user-id="{{ u.tenant_user_id }}">
+                <div class="chips">
+                  {% if u.roles and u.roles|length > 0 %}
+                    {% for r in u.roles %}
+                      <span class="chip chip-role"
+                          data-role-id="{{ r.id }}"
+                          data-role-name="{{ r.name }}">
+                      {{ r.name }}
+                      <button type="button"
+                              class="btn-revoke"
+                              data-role-id="{{ r.id }}"
+                              title="Revoke role">×</button>
+                    </span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="muted">—</span>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>
+              <button class="btn-add-role" data-loading="0"
+                    onclick="openAddRoleModal({{ u.tenant_user_id }}, '{{ u.nama }}', this)">
+                <span class="label">➕ Role</span><span class="spinner hidden"></span>
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="addRoleModal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Add Role</h3>
+    <p id="modalUserName"></p>
+
+    <select id="roleSelect">
+      <!-- diisi via JS -->
+    </select>
+
+    <div class="modal-actions">
+      <button onclick="submitAddRole()" class="btn-primary">
+        <span class="label">Add</span><span class="spinner hidden"></span>
+      </button>
+      <button onclick="closeAddRoleModal()" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{
+    text-align:left;
+    padding:10px;
+    font-size:12px;
+    color:#94a3b8;
+    border-bottom:1px solid #1f2a44;
+    white-space:nowrap;
+  }
+  .tbl td{
+    padding:12px 10px;
+    border-bottom:1px solid #13223b;
+    vertical-align:top;
+  }
+
+  /* make Roles column auto-fit content */
+  .tbl th:nth-child(5),
+  .tbl td:nth-child(5) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  /* make Aksi column auto-fit content and right aligned */
+  .tbl th:nth-child(6),
+  .tbl td:nth-child(6) {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .tbl th:nth-child(6) {
+    text-align: right;
+  }
+
+  .roles-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chips {
+    max-width: max-content;
+  }
+  .muted{color:#94a3b8;font-size:13px}
+  .mono{font-family:ui-monospace, SFMono-Regular, Menlo, monospace;color:#cbd5f5}
+  .chips{
+    display:flex;
+    gap:6px;
+    flex-wrap:nowrap;
+    align-items:center;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    border:1px solid #1f2a44;
+    background:#0b1a32;
+    color:#cbd5f5;
+    white-space:nowrap;
+    position: relative;
+  }
+  .chip-ok{border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.12); color:#86efac}
+  .chip-warn{border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); color:#fecaca}
+  .chip-muted{opacity:.85}
+  .chip-role{border-color:rgba(34,197,94,.25); padding-right:24px; position: relative;}
+  .btn-revoke {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #fecaca;
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: 50%;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    min-height: 18px;
+  }
+  .btn-revoke:hover {
+    color: #f87171;
+  }
+  .btn-add-role {
+    margin-left: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #cbd5f5;
+    background: transparent;
+    border: 1px solid #1f2a44;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-add-role:hover {
+    background-color: #0b1a32;
+    color: #86efac;
+    border-color: #22c55e;
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal.hidden {
+    display: none;
+  }
+  .modal-box {
+    background: #020617;
+    border: 1px solid #1f2a44;
+    border-radius: 14px;
+    padding: 20px;
+    width: 320px;
+  }
+  .modal-box h3 {
+    margin-top: 0;
+  }
+  .modal-box select {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #020617;
+    border: 1px solid #1f2a44;
+    color: #e5e7eb;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-primary {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #22c55e;
+    color: #020617;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #1f2a44;
+    background: transparent;
+    color: #cbd5f5;
+    cursor: pointer;
+  }
+
+  /* Spinner style */
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid transparent;
+    border-top-color: #86efac;
+    border-right-color: #86efac;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  .hidden {
+    display: none !important;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+<script>
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".btn-revoke");
+  if (!btn || btn.disabled) return;
+
+  const roleId = btn.dataset.roleId;
+  const row = btn.closest("tr");
+  const tenantUserId = row.querySelector(".roles-wrap").dataset.tenantUserId;
+
+  if (!confirm("Are you sure you want to remove this role?")) return;
+
+  // 🔒 lock button and show spinner
+  btn.disabled = true;
+  const originalContent = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res = await fetch("/office/users/role/revoke", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        tenant_user_id: tenantUserId,
+        role_id: roleId
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.message || "Failed to revoke role");
+      return;
+    }
+
+    // sukses → tutup modal dulu biar UX rapi
+    closeAddRoleModal();
+
+    // reload setelah modal ditutup
+    setTimeout(() => {
+      location.reload();
+    }, 150);
+
+  } catch (err) {
+    alert("Failed to connect to server");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalContent;
+  }
+});
+</script>
+
+<script>
+let CURRENT_TENANT_USER_ID = null;
+let lastBtnAddRole = null;
+
+async function openAddRoleModal(tenantUserId, userName, btn) {
+  if (btn.dataset.loading === "1") return;
+
+  btn.dataset.loading = "1";
+  btn.disabled = true;
+  lastBtnAddRole = btn;
+
+  // Show spinner, hide label
+  const labelSpan = btn.querySelector(".label");
+  const spinnerSpan = btn.querySelector(".spinner");
+  if (labelSpan && spinnerSpan) {
+    labelSpan.classList.add("hidden");
+    spinnerSpan.classList.remove("hidden");
+  }
+
+  CURRENT_TENANT_USER_ID = tenantUserId;
+  document.getElementById("modalUserName").innerText = "User: " + userName;
+
+  const select = document.getElementById("roleSelect");
+  select.innerHTML = "";
+
+  try {
+    const res = await fetch(`/office/users/${tenantUserId}/available-roles`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Failed to fetch available roles");
+      return;
+    }
+
+    if (!data.roles || data.roles.length === 0) {
+      select.innerHTML = "<option value=''>No available roles</option>";
+      document.getElementById("addRoleModal").classList.remove("hidden");
+      return;
+    }
+
+    data.roles.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r.id;
+      opt.textContent = r.name;
+      select.appendChild(opt);
+    });
+
+    document.getElementById("addRoleModal").classList.remove("hidden");
+  } catch (err) {
+    alert("Failed to connect to server");
+  } finally {
+    // Restore button state and hide spinner
+    btn.disabled = false;
+    btn.dataset.loading = "0";
+    lastBtnAddRole = null;
+    if (labelSpan && spinnerSpan) {
+      labelSpan.classList.remove("hidden");
+      spinnerSpan.classList.add("hidden");
+    }
+  }
+}
+
+function closeAddRoleModal() {
+  CURRENT_TENANT_USER_ID = null;
+  document.getElementById("addRoleModal").classList.add("hidden");
+
+  if (lastBtnAddRole) {
+    lastBtnAddRole.disabled = false;
+    lastBtnAddRole.dataset.loading = "0";
+    const labelSpan = lastBtnAddRole.querySelector(".label");
+    const spinnerSpan = lastBtnAddRole.querySelector(".spinner");
+    if (labelSpan && spinnerSpan) {
+      labelSpan.classList.remove("hidden");
+      spinnerSpan.classList.add("hidden");
+    }
+    lastBtnAddRole = null;
+  }
+}
+
+async function submitAddRole() {
+  const select = document.getElementById("roleSelect");
+  const roleId = select.value;
+  if (!roleId) return;
+
+  const btn = document.querySelector("#addRoleModal .btn-primary");
+  if (btn.disabled) return;
+
+  // 🔒 lock UI and show spinner
+  btn.disabled = true;
+  select.disabled = true;
+  const labelSpan = btn.querySelector(".label");
+  const spinnerSpan = btn.querySelector(".spinner");
+  if (labelSpan && spinnerSpan) {
+    labelSpan.classList.add("hidden");
+    spinnerSpan.classList.remove("hidden");
+  }
+  const originalText = btn.innerText;
+
+  try {
+    const res = await fetch("/office/users/role/add", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        tenant_user_id: CURRENT_TENANT_USER_ID,
+        role_id: roleId
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.message || "Failed to add role");
+      return;
+    }
+
+    location.reload();
+  } catch (err) {
+    alert("Failed to connect to server");
+  } finally {
+    btn.disabled = false;
+    select.disabled = false;
+    if (labelSpan && spinnerSpan) {
+      labelSpan.classList.remove("hidden");
+      spinnerSpan.classList.add("hidden");
+    }
+  }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "office/base.html" %}
+
+{% block page_title %}QR Code{% endblock %}
+
+{% block content %}
+<div class="card">
+
+  {% if error %}
+  <div style="
+    margin-bottom:12px;
+    padding:12px;
+    border-radius:12px;
+    background:#7f1d1d;
+    color:#fecaca;
+    font-size:13px;
+  ">
+    ⚠️ {{ error }}
+  </div>
+  {% endif %}
+
+  <h3 style="margin-top:0;margin-bottom:6px">Location QR Code</h3>
+  <p style="color:#94a3b8;font-size:13px;margin-top:0">
+    Enter a location name → generate QR → download to print and place at the location.
+  </p>
+
+  <div class="filter-bar">
+    <form method="post" class="filter-form">
+      <div class="filter-item" style="min-width:240px">
+        <label>Location Name</label>
+        <input
+          type="text"
+          name="meja"
+          placeholder="Example: 01 / A1 / VIP-2"
+          value="{{ meja or '' }}"
+          required
+        >
+      </div>
+
+      <div class="filter-item">
+        <button type="submit" class="btn-filter">
+          ⚡ Generate
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if qr_b64 %}
+  <div style="margin-top:16px; display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start">
+    <div style="
+      background:#0b1a32;
+      border:1px solid #1f2a44;
+      border-radius:16px;
+      padding:14px;
+      width:260px;
+      text-align:center;
+    ">
+      <div style="font-weight:800;margin-bottom:10px">
+        Location: <span style="color:#22c55e">{{ meja }}</span>
+      </div>
+
+      <img
+        src="data:image/png;base64,{{ qr_b64 }}"
+        alt="QR Code"
+        style="width:220px;height:220px; background:#fff; padding:10px; border-radius:14px"
+      >
+
+      <div style="margin-top:10px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+        <a
+          class="btn-filter btn-export"
+          href="/office/qrcode/download?meja={{ meja|urlencode }}"
+          style="text-decoration:none"
+        >
+          ⬇ Download PNG
+        </a>
+      </div>
+    </div>
+
+    <div style="
+      flex:1;
+      min-width:280px;
+      background:#0b1a32;
+      border:1px solid #1f2a44;
+      border-radius:16px;
+      padding:14px;
+    ">
+      <div style="font-weight:800;margin-bottom:6px">QR Link</div>
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:10px">
+        This is the URL encoded in the QR (for verification).
+      </div>
+
+      <div style="
+        padding:10px;
+        border-radius:12px;
+        border:1px solid #1f2a44;
+        background:#020617;
+        color:#e5e7eb;
+        font-size:12px;
+        word-break:break-all;
+      " id="qrLinkText">{{ qr_link }}</div>
+      <div style="margin-top:10px">
+        <button type="button" class="btn-detail" onclick="copyLink()">
+          📋 Copy Link
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+  .filter-bar {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #0b1a32;
+    border: 1px solid #1f2a44;
+  }
+
+  .filter-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+
+  .filter-item label {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .filter-item input {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #1f2a44;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 13px;
+  }
+
+  .btn-filter {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: #22c55e;
+    color: #000;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-filter:hover { background:#16a34a; }
+
+  .btn-detail{
+    padding:10px 14px;
+    border-radius:12px;
+    border:1px solid #1f2a44;
+    background:#0b1a32;
+    color:#e5e7eb;
+    font-weight:800;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn-detail:hover{ background:#0f2346; }
+
+  .btn-export{
+    padding:8px 12px;
+    font-size:12px;
+    border-radius:12px;
+    font-weight:800;
+  }
+</style>
+
+<script>
+  function copyLink(){
+    const text = document.getElementById("qrLinkText").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Link copied successfully ✅");
+    }).catch(() => {
+      alert("Failed to copy link (browser blocked) ❌");
+    });
+  }
+</script>
+{% endblock %}

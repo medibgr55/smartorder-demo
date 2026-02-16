@@ -1,0 +1,514 @@
+{% extends "office/base.html" %}
+
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="card">
+  {% if error %}
+  <div style="
+    margin-bottom:12px;
+    padding:12px;
+    border-radius:12px;
+    background:#7f1d1d;
+    color:#fecaca;
+    font-size:13px;
+  ">
+    ⚠️ {{ error }}
+  </div>
+  {% endif %}
+
+  <h3 style="margin-top:0; margin-bottom: 5px;">Transaction List</h3>
+  <h4 style="margin-top:0">{{ branch['nama_cabang'] }}</h4>
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  ">
+    <p style="color:#94a3b8;font-size:13px;margin:0">
+      Displaying all SmartOrder transactions (read-only).
+    </p>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="
+        padding:8px 14px;
+        border-radius:12px;
+        background:#0b1a32;
+        border:1px solid #1f2a44;
+        font-weight:700;
+        font-size:13px;
+        white-space:nowrap;
+      ">
+        Total:
+        <span style="color:#22c55e">
+          Rp {{ "{:,}".format(total_sum|int)|replace(",", ".") }}
+        </span>
+      </div>
+
+      <a href="/office/transaksi/export
+?start_date={{ filters.start_date }}
+&end_date={{ filters.end_date }}
+&status_pembayaran={{ filters.status_pembayaran }}
+&akana_sync={{ filters.akana_sync }}
+{% if filters.keyword %}&keyword={{ filters.keyword }}{% endif %}"
+         class="btn-filter btn-export"
+         style="text-decoration:none">
+         ⬇ Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-bar">
+    <form method="get" class="filter-form">
+
+      <div class="filter-item date">
+        <label>From</label>
+        <input type="date"
+          name="start_date"
+          class="date-input"
+          value="{{ filters.start_date }}">
+      </div>
+
+      <div class="filter-item date">
+        <label>To</label>
+         <input type="date"
+          name="end_date"
+          class="date-input"
+          value="{{ filters.end_date }}">
+      </div>
+
+      <div class="filter-item">
+        <label>Payment Status</label>
+        <select name="status_pembayaran">
+          <option value="3">All</option>
+
+          <option value="0"
+            {% if filters.status_pembayaran == 0 %}selected{% endif %}>
+            Unpaid
+          </option>
+
+          <option value="1"
+            {% if filters.status_pembayaran == 1 %}selected{% endif %}>
+            Paid
+          </option>
+
+          <option value="2"
+            {% if filters.status_pembayaran == 2 %}selected{% endif %}>
+            Expired
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label>AKANA Sync Status</label>
+        <select name="akana_sync">
+          <option value="all">All</option>
+
+          <option value="synced"
+            {% if filters.akana_sync == 'synced' %}selected{% endif %}>
+            Synced
+          </option>
+
+          <option value="unsynced"
+            {% if filters.akana_sync == 'unsynced' %}selected{% endif %}>
+            Not Synced
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label>Keyword</label>
+        <input type="text"
+               name="keyword"
+               placeholder="Order / Location / Email / WhatsApp"
+               value="{{ filters.keyword if filters.keyword else ''}}">
+      </div>
+
+      <div class="filter-item">
+        <button type="submit" class="btn-filter">
+          Apply
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+
+  <!-- TABLE -->
+  <div style="overflow-x:auto;margin-top:14px">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid #1f2a44">
+            <th style="padding:10px">Order</th>
+            <th style="padding:10px">Location</th>
+            <th style="padding:10px">Email</th>
+            <th style="padding:10px">WhatsApp</th>
+            <th style="padding:10px;text-align:right">Total (IDR)</th>
+            <th style="padding:10px">Payment</th>
+            <th style="padding:10px">AKANA</th>
+            <th style="padding:10px">Time</th>
+            <th style="padding:10px">Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        {% if orders %}
+          {% for o in orders %}
+          <tr style="border-bottom:1px solid #1e293b">
+            <td style="padding:12px;font-weight:bold;color:#22c55e">
+                {{ o.order_number }}
+            </td>
+
+            <td style="padding:12px">
+                {{ o.no_meja }}
+            </td>
+
+            <td style="padding:12px;color:#94a3b8">
+                {{ o.email or '-' }}
+            </td>
+
+            <td style="padding:12px;color:#94a3b8">
+                {{ o.whatsapp or '-' }}
+            </td>
+
+            <td style="padding:12px;text-align:right;font-weight:600">
+                {{ "{:,}".format(o.total|int)|replace(",", ".") }}
+            </td>
+
+            <td style="padding:12px">
+                {% if o.status_pembayaran == 1 %}
+                <span style="color:#22c55e;font-weight:600">Paid</span>
+                {% elif o.status_pembayaran == 2 %}
+                <span style="color:#ef4444;font-weight:600">Expired</span>
+                {% else %}
+                <span style="color:#facc15;font-weight:600">Unpaid</span>
+                {% endif %}
+            </td>
+
+            <td style="padding:12px">
+                {% if o.id_penjualan_akana %}
+                <span style="color:#22c55e;font-weight:600">
+                    ✓ {{ o.id_penjualan_akana }}
+                </span>
+                {% else %}
+                <span style="opacity:.5">Not Synced</span>
+                {% endif %}
+            </td>
+
+            <td style="padding:12px;color:#94a3b8">
+                {{ o.paid_at.strftime("%d/%m/%Y %H:%M") }}
+            </td>
+            <td style="padding:12px">
+                <button class="btn-detail"
+                        type="button"
+                        onclick="openDetail('{{ o.order_number }}')">
+                    View
+                </button>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="9" style="padding:16px;color:#94a3b8;text-align:center">
+                No transaction data
+            </td>
+          </tr>
+        {% endif %}
+
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<style>
+.filter-bar {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #0b1a32;
+  border: 1px solid #1f2a44;
+}
+
+.filter-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.filter-item label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.filter-item input,
+.filter-item select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #1f2a44;
+  background: #020617;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.filter-item select {
+  appearance: none;
+  cursor: pointer;
+}
+
+/* .filter-item.date::after {
+  content: "📅";
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 14px;
+  opacity: 0.6;
+  pointer-events: none;
+} */
+
+.btn-filter {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #22c55e;
+  color: #000;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-filter:hover {
+  background: #16a34a;
+}
+
+.btn-export{
+  padding:8px 14px;
+  border-radius:12px;
+  background:#22c55e;
+  color:#000;
+  font-weight:700;
+  font-size:13px;
+  border:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height: fit-content;
+}
+.btn-export:hover{
+  background:#16a34a;
+}
+
+.btn-detail{
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+  color:#e5e7eb;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+}
+.btn-detail:hover{
+  background:#0f2346;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.55);
+  z-index:9999;
+  padding:16px;
+}
+.modal.show{ display:flex; }
+
+.modal-box{
+  width:100%;
+  max-width:720px;
+  background:#020617;
+  border:1px solid #1f2a44;
+  border-radius:18px;
+  box-shadow:0 25px 60px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+.modal-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid #1f2a44;
+  background:rgba(15,23,42,.6);
+  backdrop-filter: blur(10px);
+}
+.modal-title{
+  font-weight:900;
+  font-size:15px;
+}
+.modal-sub{
+  margin-top:2px;
+  color:#94a3b8;
+  font-size:12px;
+}
+.modal-close{
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  border:1px solid #1f2a44;
+  background:#0b1a32;
+  color:#e5e7eb;
+  cursor:pointer;
+  font-weight:900;
+}
+.modal-close:hover{ background:#0f2346; }
+
+.modal-body{
+  padding:16px;
+  max-height:70vh;
+  overflow:auto;
+}
+
+</style>
+
+<style>
+/* === MODAL DETAIL REFINEMENT === */
+.modal-body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.modal-body th {
+  font-weight: 600;           /* header lebih tegas */
+  color: #e5e7eb;             /* header lebih terang */
+  font-size: 13px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #1f2a44;
+}
+
+.modal-body td {
+  font-weight: 400;           /* item biasa */
+  color: #94a3b8;             /* item lebih redup */
+  font-size: 13px;
+  padding: 8px 6px;
+}
+
+.modal-body tr:not(:last-child) td {
+  border-bottom: 1px solid #1e293b;
+}
+</style>
+
+
+
+
+<!-- MODAL DETAIL -->
+<div id="detailModal" class="modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Transaction Detail</div>
+        <div class="modal-sub" id="modalSub">—</div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <a id="exportPdfBtn"
+           href="#"
+           target="_blank"
+           style="
+             padding:8px 12px;
+             border-radius:10px;
+             border:1px solid #1f2a44;
+             background:#0b1a32;
+             color:#e5e7eb;
+             font-weight:700;
+             font-size:13px;
+             text-decoration:none;
+           ">
+           ⬇ PDF
+        </a>
+
+        <button class="modal-close" type="button" onclick="closeDetail()">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body" id="modalContent">
+      <div style="color:#94a3b8;font-size:13px">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openDetail(orderNumber){
+    const modal = document.getElementById("detailModal");
+    const content = document.getElementById("modalContent");
+    const sub = document.getElementById("modalSub");
+
+    sub.textContent = "Order: " + orderNumber;
+    const pdfBtn = document.getElementById("exportPdfBtn");
+    pdfBtn.href = `/office/transaksi/${orderNumber}/pdf`;
+    content.innerHTML = '<div style="color:#94a3b8;font-size:13px">Loading...</div>';
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+
+    fetch(`/office/transaksi/${orderNumber}`) 
+    .then(r => r.text())
+    .then(html => content.innerHTML = html)
+    .catch(() => {
+        content.innerHTML =
+        '<div style="color:#fecaca">Failed to load transaction details</div>';
+    });
+  }
+
+  function closeDetail(){
+    const modal = document.getElementById("detailModal");
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  // klik area gelap => close
+  document.addEventListener("click", function(e){
+    const modal = document.getElementById("detailModal");
+    if(!modal.classList.contains("show")) return;
+    if(e.target === modal) closeDetail();
+  });
+
+  // ESC => close
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeDetail();
+  });
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".date-input").forEach(input => {
+
+    // klik di mana saja → buka date picker
+    input.addEventListener("focus", () => {
+      if (input.showPicker) {
+        input.showPicker();
+      }
+    });
+
+    // optional: klik juga trigger
+    input.addEventListener("click", () => {
+      if (input.showPicker) {
+        input.showPicker();
+      }
+    });
+
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "office/base.html" %}
+
+{% block page_title %}Something went wrong{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:720px;margin:40px auto">
+
+  <div style="
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    padding:18px;
+    border-radius:14px;
+    background:#7f1d1d;
+    color:#fecaca;
+  ">
+    <div style="font-size:28px;line-height:1">⚠️</div>
+
+    <div>
+      <h3 style="margin:0 0 6px 0;color:#fff">
+        {{ title or "Something went wrong" }}
+      </h3>
+
+      <p style="margin:0;font-size:14px;line-height:1.6">
+        {{ message or "The request could not be processed. Please try again." }}
+      </p>
+
+      {% if hint %}
+      <div style="
+        margin-top:10px;
+        font-size:13px;
+        opacity:.85
+      ">
+        💡 {{ hint }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="margin-top:18px;text-align:right">
+    <a href="{{ back_url or 'javascript:history.back()' }}"
+       class="btn"
+       style="
+        display:inline-block;
+        padding:10px 16px;
+        border-radius:12px;
+        background:#1f2937;
+        color:#e5e7eb;
+        text-decoration:none;
+        font-weight:600
+       ">
+      ← Back
+    </a>
+  </div>
+
+</div>
+{% endblock %}

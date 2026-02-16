@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Access Restricted</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .box {
+            background: #020617;
+            border-radius: 18px;
+            padding: 28px;
+            max-width: 420px;
+            width: 100%;
+            margin: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 52px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 8px 0 12px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            background: #22c55e;
+            color: #000;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+        }
+
+        .note {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <div class="icon">🚫</div>
+
+    <h2>Access Restricted</h2>
+
+    <p>
+        This page can only be accessed by authorized staff.
+    </p>
+
+    <p>
+        If you believe this is an error, please contact the restaurant administrator.
+    </p>
+
+    <button class="btn" onclick="history.back()">
+        Back
+    </button>
+
+    <div class="note">
+        SmartOrder • PT Medinta Ara Mandiri
+    </div>
+</div>
+
+</body>
+</html>
